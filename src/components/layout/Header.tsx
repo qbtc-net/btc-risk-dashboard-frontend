@@ -5,8 +5,9 @@ import { useDashboardStore, useResourceState } from '../../stores/dashboardStore
 import { AnimatedNumber } from '../common/AnimatedNumber'
 import { Skeleton } from '../common/LoadingSkeleton'
 import { CoinWordmark } from '../brand/CoinWordmark'
+import { AGGREGATE_STATS_HIDDEN } from '../../services/config'
 
-const NAV_ITEMS = [
+const ALL_NAV_ITEMS = [
   { to: '/', key: 'navigation.home', match: ['/', '/dashboard'] },
   { to: '/blocks', key: 'navigation.blocks', match: ['/blocks'] },
   { to: '/utxos', key: 'navigation.utxos', match: ['/utxos'] },
@@ -14,6 +15,9 @@ const NAV_ITEMS = [
   { to: '/script-types', key: 'navigation.scriptTypes', match: ['/script-types'] },
   { to: '/about', key: 'navigation.about', match: ['/about'] },
 ] as const
+
+// The script-types page is all aggregate figures: no link to it while they are hidden.
+const NAV_ITEMS = ALL_NAV_ITEMS.filter((item) => !(AGGREGATE_STATS_HIDDEN && item.to === '/script-types'))
 
 /** BTC price and chain height, mono, at the right of the header. */
 const LiveStats = () => {

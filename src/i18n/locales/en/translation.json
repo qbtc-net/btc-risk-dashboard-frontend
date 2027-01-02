@@ -41,7 +41,9 @@
   },
   "dashboard": {
     "title": "Exposed Metrics",
-    "searchPlaceholder": "Search Addresses or TxID"
+    "searchPlaceholder": "Search Addresses or TxID",
+    "statsNoticeTitle": "Network statistics are being reconciled",
+    "statsNoticeBody": "Network-wide totals and the exposure breakdown are hidden while we verify them against a full re-index of the Bitcoin blockchain. Address search and the latest blocks, UTXOs and addresses remain available."
   },
   "search": {
     "results": "Search Results",
@@ -87,7 +89,9 @@
     "byReuse": "Address reuse",
     "byScriptType": "bad script types",
     "ofIndexed": "of indexed",
-    "scannedAgo": "scanned {{time}}"
+    "scannedAgo": "scanned {{time}}",
+    "underReview": "Under review",
+    "unavailable": "Unavailable"
   },
   "charts": {
     "distributionByCount": "Distribution by Count",

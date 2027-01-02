@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { UTXOTypesTable } from '../components/dashboard/UTXOTypesTable'
 import { UTXODistributionCharts } from '../components/dashboard/UTXODistributionCharts'
+import { StatsNotice } from '../components/dashboard/StatsNotice'
+import { AGGREGATE_STATS_HIDDEN } from '../services/config'
 import { useDashboard } from '../hooks/useDashboard'
 
 export const ScriptTypesPage = () => {
@@ -13,10 +15,16 @@ export const ScriptTypesPage = () => {
         <h1 className="rise rise-0 text-4xl font-semibold tracking-tight text-fg md:text-5xl">{t('navigation.scriptTypes')}</h1>
         <p className="rise rise-1 mt-3 max-w-[680px] text-lg text-fg-muted">{t('tables.scriptTypesSubtitle')}</p>
       </header>
-      <UTXOTypesTable />
-      <div className="mt-6">
-        <UTXODistributionCharts />
-      </div>
+      {AGGREGATE_STATS_HIDDEN ? (
+        <StatsNotice />
+      ) : (
+        <>
+          <UTXOTypesTable />
+          <div className="mt-6">
+            <UTXODistributionCharts />
+          </div>
+        </>
+      )}
     </main>
   )
 }

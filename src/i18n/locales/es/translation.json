@@ -41,7 +41,9 @@
   },
   "dashboard": {
     "title": "Métricas Expuestas",
-    "searchPlaceholder": "Buscar Direcciones o TxID"
+    "searchPlaceholder": "Buscar Direcciones o TxID",
+    "statsNoticeTitle": "Las estadísticas de la red se están conciliando",
+    "statsNoticeBody": "Los totales de toda la red y el desglose de exposición están ocultos mientras los verificamos con una reindexación completa de la cadena de bloques de Bitcoin. La búsqueda de direcciones y los últimos bloques, UTXO y direcciones siguen disponibles."
   },
   "search": {
     "results": "Resultados de Búsqueda",
@@ -87,7 +89,9 @@
     "byReuse": "Reutilización",
     "byScriptType": "scripts de riesgo",
     "ofIndexed": "de las indexadas",
-    "scannedAgo": "escaneado {{time}}"
+    "scannedAgo": "escaneado {{time}}",
+    "underReview": "En revisión",
+    "unavailable": "No disponible"
   },
   "charts": {
     "distributionByCount": "Distribución por Cantidad",
