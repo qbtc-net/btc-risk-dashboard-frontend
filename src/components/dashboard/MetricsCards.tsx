@@ -5,6 +5,7 @@ import { Skeleton } from '../common/LoadingSkeleton'
 import { AnimatedNumber } from '../common/AnimatedNumber'
 import { HIGH_RISK_TYPES } from '../../utils/riskLevel'
 import { Tooltip } from '../common/Tooltip'
+import { AGGREGATE_STATS_HIDDEN } from '../../services/config'
 
 const SAT = 100_000_000
 
@@ -121,6 +122,15 @@ export const MetricsCards = () => {
   const lastBlockHeight = metrics.currentBitcoinHeight ?? metrics.latestBlock?.height ?? 0
   const scanned = timeAgo(metrics.latestBlock?.ScannedAt)
 
+  // An aggregate figure is shown only when it is real: never while the figures
+  // are hidden (AGGREGATE_STATS_HIDDEN) and never when its data did not load.
+  // Otherwise the stat shows a dash with the reason under it.
+  const showMetricFigures = !AGGREGATE_STATS_HIDDEN && !metricsState.failed
+  const showSupply = !AGGREGATE_STATS_HIDDEN && totalSupply > 0
+  const showBalance = showMetricFigures && showSupply
+  const withheldNote = AGGREGATE_STATS_HIDDEN ? t('metrics.underReview') : t('metrics.unavailable')
+  const loadingAggregate = (initial: boolean) => !AGGREGATE_STATS_HIDDEN && initial
+
   // Split of the exposed balance by cause.
   const stats = metrics.scriptTypeExposureStats || []
   const reuseSat = stats.filter((s) => s.exposureCategory === 'reuse').reduce((a, s) => a + s.exposedSat, 0)
@@ -143,33 +153,38 @@ export const MetricsCards = () => {
         <Stat
           className={splitClass}
           label={t('metrics.totalSupply')}
-          loading={supplyState.initial}
-          value={<><AnimatedNumber value={totalSupply} formatter={formatBTCFull} flashOnChange /> BTC</>}
-          sub={bitcoinPrice > 0 ? formatUSD(totalSupply, bitcoinPrice) : ''}
+          loading={loadingAggregate(supplyState.initial)}
+          value={showSupply ? <><AnimatedNumber value={totalSupply} formatter={formatBTCFull} flashOnChange /> BTC</> : '—'}
+          sub={showSupply ? (bitcoinPrice > 0 ? formatUSD(totalSupply, bitcoinPrice) : '') : withheldNote}
         />
       </dl>
 
       <dl className={columnClass}>
         <Stat
           label={t('metrics.addressesIndexed')}
-          loading={metricsState.initial}
-          value={<AnimatedNumber value={totalAddressesIndexed} flashOnChange />}
+          loading={loadingAggregate(metricsState.initial)}
+          value={showMetricFigures ? <AnimatedNumber value={totalAddressesIndexed} flashOnChange /> : '—'}
+          sub={showMetricFigures ? undefined : withheldNote}
         />
         <Stat
           className={splitClass}
           label={<>{t('metrics.exposedAddresses')}<InfoTip content={t('metrics.exposedAddressesInfo')} /></>}
-          loading={metricsState.initial}
-          value={<span className="text-danger"><AnimatedNumber value={exposedAddresses} flashOnChange /></span>}
-          sub={totalAddressesIndexed > 0 ? `${exposurePercentage.toFixed(2)}% ${t('metrics.ofIndexed')}` : ''}
+          loading={loadingAggregate(metricsState.initial)}
+          value={showMetricFigures ? <span className="text-danger"><AnimatedNumber value={exposedAddresses} flashOnChange /></span> : '—'}
+          sub={
+            showMetricFigures
+              ? (totalAddressesIndexed > 0 ? `${exposurePercentage.toFixed(2)}% ${t('metrics.ofIndexed')}` : '')
+              : withheldNote
+          }
         />
       </dl>
 
       <dl className={columnClass}>
         <Stat
           label={<>{t('metrics.exposedBalance')}<InfoTip content={t('metrics.exposedBalanceInfo')} /></>}
-          loading={balanceState.initial}
-          value={<><AnimatedNumber value={exposedBalance} formatter={formatBTCFull} flashOnChange /> BTC</>}
-          sub={bitcoinPrice > 0 ? formatUSD(exposedBalance, bitcoinPrice) : ''}
+          loading={loadingAggregate(balanceState.initial)}
+          value={showMetricFigures ? <><AnimatedNumber value={exposedBalance} formatter={formatBTCFull} flashOnChange /> BTC</> : '—'}
+          sub={showMetricFigures ? (bitcoinPrice > 0 ? formatUSD(exposedBalance, bitcoinPrice) : '') : withheldNote}
         />
         <Stat
           className={splitClass}
@@ -182,16 +197,21 @@ export const MetricsCards = () => {
 
       <div className={`${columnClass} gap-2.5`}>
         <p className="label-caps">{t('metrics.supplyAtRisk')}</p>
-        {balanceState.initial ? (
+        {loadingAggregate(balanceState.initial) ? (
           <div className="space-y-3" aria-busy>
             <Skeleton className="h-9 w-32" />
             <Skeleton className="h-2 w-full rounded-full" />
             <Skeleton className="h-3 w-56" />
           </div>
+        ) : !showBalance ? (
+          <>
+            <p className="mono m-0 text-4xl leading-tight tracking-tight text-fg md:text-5xl">—</p>
+            <p className="m-0 text-sm text-fg-muted">{withheldNote}</p>
+          </>
         ) : (
           <>
             <p className="mono m-0 text-4xl leading-tight tracking-tight text-fg md:text-5xl">
-              {totalSupply > 0 ? `${exposedBalancePercentage.toFixed(2)}%` : '—'}
+              {`${exposedBalancePercentage.toFixed(2)}%`}
             </p>
             <div className="bar-track" aria-hidden>
               <div className="bar-fill" style={{ width: `${Math.min(100, exposedBalancePercentage)}%`, ['--d' as string]: '600ms' }} />

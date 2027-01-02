@@ -5,6 +5,8 @@ import { LatestAddressesPreview } from '../components/dashboard/LatestAddressesP
 import { LatestUTXOsPreview } from '../components/dashboard/LatestUTXOsPreview'
 import { LatestBlocksPreview } from '../components/dashboard/LatestBlocksPreview'
 import { UTXOTypesTable } from '../components/dashboard/UTXOTypesTable'
+import { StatsNotice } from '../components/dashboard/StatsNotice'
+import { AGGREGATE_STATS_HIDDEN } from '../services/config'
 import { useDashboard } from '../hooks/useDashboard'
 import type { SearchResponse } from '../types/dashboard'
 
@@ -70,7 +72,7 @@ export const Dashboard = () => {
 
         <LatestUTXOsPreview />
 
-        <UTXOTypesTable showDetailsLink />
+        {AGGREGATE_STATS_HIDDEN ? <StatsNotice /> : <UTXOTypesTable showDetailsLink />}
       </div>
     </main>
   )

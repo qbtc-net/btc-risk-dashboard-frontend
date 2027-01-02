@@ -34,6 +34,7 @@ effect until you rebuild.
 | `VITE_API_BASE_URL` | `https://api.thegreatlich.xyz/` | Python API. **The trailing slash is required.** |
 | `VITE_APP_ENVIRONMENT` | unset | Optional environment label |
 | `VITE_SITE_URL` | `https://dashboard.thegreatlich.xyz` | Public URL of the site. Used for link-preview tags, canonical URLs, `robots.txt` and `sitemap.xml`. |
+| `VITE_HIDE_AGGREGATE_STATS` | unset | `true` hides the network-wide figures (total supply, address and exposure totals, the script-type table and the distribution charts) and shows a notice in their place. Search, the latest lists, the BTC price and the block height stay. |
 
 Copy `.env.example` to `.env` and edit it. `.env` is gitignored.
 
@@ -78,8 +79,8 @@ defaults. If one browser shows different data from another, check this first.
    ```
 
    Both should return `200`. Then open https://dashboard.thegreatlich.xyz and make sure
-   the metric cards show real numbers. If the API is unreachable, the app falls back to
-   mock metrics.
+   the metric cards show real numbers. If the API is unreachable, the cards show a dash
+   and "Unavailable"; there are no placeholder figures.
 
 ### Caching
 

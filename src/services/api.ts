@@ -2,28 +2,6 @@ import type { DashboardMetrics, SearchResponse, UTXOResponse, BlockResponse, Add
 import { getApiBaseUrl } from './config'
 import { HIGH_RISK_TYPES, MEDIUM_RISK_TYPES } from '../utils/riskLevel'
 
-const mockMetrics: DashboardMetrics = {
-  addressesIndexed: 1_234_567,
-  addressesAtRisk: 89_156,
-  currentBitcoinHeight: 850_000,
-  trackedExposed: 0,
-  trackedRevealed: 0,
-  scannedBlocks: 0,
-  latestBlock: {
-    height: 0,
-    hash: '',
-    ScannedAt: '',
-    exposedCount: 0,
-    revealedCount: 0
-  },
-  exposedAddressCount: 0,
-  notExposedAddressCount: 0,
-  reusedAddressCount: 0,
-  exposedBalanceSat: 0,
-  safeBalanceSat: 0,
-  scriptTypeExposureStats: []
-}
-
 // API functions
 export const api = {
   fetchMetrics: async (): Promise<DashboardMetrics> => {
@@ -166,9 +144,10 @@ export const api = {
         scriptTypeExposureStats
       }
     } catch (error) {
+      // No fallback figures: the store marks the metrics as failed and the
+      // sections that use them show an error or a dash.
       console.error('Failed to fetch metrics from API:', error)
-      // Fallback to mock data if API fails
-      return { ...mockMetrics }
+      throw error
     }
   },
 
